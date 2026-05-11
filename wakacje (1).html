@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wakacje Countdown</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --sky: #0a1628;
+  --sky2: #0d2240;
+  --ocean: #1a4a7a;
+  --wave: #2a7fba;
+  --sand: #f0c070;
+  --sun: #ffb830;
+  --foam: #e8f4ff;
+  --text: #e8f4ff;
+  --muted: #7aadcc;
+  --accent: #ff7f50;
+  --green: #4ecb8a;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--sky);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* === ANIMATED BACKGROUND === */
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+}
+.star {
+  position: absolute;
+  background: #fff;
+  border-radius: 50%;
+  animation: twinkle var(--d, 3s) ease-in-out infinite var(--delay, 0s);
+}
+@keyframes twinkle {
+  0%,100% { opacity: 0.2; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+
+.sun-el {
+  position: absolute;
+  top: 12%;
+  right: 12%;
+  width: 90px;
+  height: 90px;
+  background: radial-gradient(circle, #ffdd60, #ffb830 60%, transparent 100%);
+  border-radius: 50%;
+  animation: pulse-sun 4s ease-in-out infinite;
+  box-shadow: 0 0 60px 30px rgba(255,184,48,0.25), 0 0 120px 60px rgba(255,184,48,0.1);
+}
+@keyframes pulse-sun {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.ocean-wrap {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 220px;
+}
+.wave-svg {
+  position: absolute;
+  bottom: 0;
+  width: 200%;
+  animation: wave-move linear infinite;
+}
+.wave1 { animation-duration: 8s; opacity: 0.5; bottom: 20px; }
+.wave2 { animation-duration: 12s; animation-direction: reverse; opacity: 0.35; bottom: 0; }
+.wave3 { animation-duration: 6s; opacity: 0.25; bottom: 40px; }
+
+@keyframes wave-move {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* === LAYOUT === */
+.page { position: relative; z-index: 1; }
+
+/* === HEADER === */
+header {
+  text-align: center;
+  padding: 3.5rem 1rem 1rem;
+}
+.header-badge {
+  display: inline-block;
+  background: rgba(255,184,48,0.15);
+  border: 1px solid rgba(255,184,48,0.3);
+  color: var(--sand);
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  padding: 0.4rem 1.2rem;
+  border-radius: 2rem;
+  margin-bottom: 1.2rem;
+}
+.header-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  font-weight: 400;
+  line-height: 1.1;
+  color: #fff;
+  margin-bottom: 0.5rem;
+}
+.header-title em {
+  font-style: italic;
+  color: var(--sand);
+}
+.header-sub {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 300;
+}
+
+/* === DATE PICKER === */
+.date-picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  margin: 1.8rem auto 0;
+  flex-wrap: wrap;
+}
+.date-picker label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.date-input {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 0.8rem;
+  padding: 0.55rem 1rem;
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.9rem;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  color-scheme: dark;
+}
+.date-input:focus { border-color: var(--sand); }
+
+/* === COUNTDOWN CARDS === */
+.countdown-section {
+  padding: 2.5rem 1rem;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.main-count {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+.main-number {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(5rem, 16vw, 11rem);
+  font-weight: 700;
+  line-height: 0.9;
+  background: linear-gradient(135deg, #fff 0%, var(--sand) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: count-glow 3s ease-in-out infinite;
+}
+@keyframes count-glow {
+  0%,100% { filter: drop-shadow(0 0 20px rgba(240,192,112,0.3)); }
+  50%      { filter: drop-shadow(0 0 40px rgba(240,192,112,0.6)); }
+}
+.main-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 0.4rem;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.count-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 1.4rem;
+  padding: 1.4rem 1rem;
+  text-align: center;
+  backdrop-filter: blur(8px);
+  transition: transform 0.2s, border-color 0.2s;
+}
+.count-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(240,192,112,0.3);
+}
+.card-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.8rem;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 0.3rem;
+}
+.card-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.card-note {
+  font-size: 0.65rem;
+  color: var(--muted);
+  opacity: 0.6;
+  margin-top: 0.3rem;
+}
+
+.c-all .card-num  { color: #fff; }
+.c-work .card-num { color: var(--accent); }
+.c-week .card-num { color: var(--green); }
+
+.extra-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+.mini-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 1rem;
+  padding: 0.9rem 0.8rem;
+  text-align: center;
+}
+.mini-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  color: var(--sand);
+}
+.mini-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 0.2rem;
+}
+
+/* time bar */
+.progress-wrap {
+  max-width: 600px;
+  margin: 2rem auto 0;
+  text-align: center;
+}
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+.progress-bar {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--wave), var(--sand));
+  border-radius: 3px;
+  transition: width 0.6s ease;
+}
+
+/* === DIVIDER === */
+.divider {
+  text-align: center;
+  padding: 1.5rem;
+  position: relative;
+}
+.divider::before {
+  content: '';
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  top: 50%;
+  height: 1px;
+  background: rgba(255,255,255,0.07);
+}
+.divider-icon {
+  position: relative;
+  display: inline-block;
+  background: var(--sky);
+  padding: 0 1rem;
+  font-size: 1.2rem;
+}
+
+/* === GAME === */
+.game-section {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 1rem 1rem 5rem;
+}
+
+.game-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+.game-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem;
+  color: #fff;
+  margin-bottom: 0.3rem;
+}
+.game-sub { font-size: 0.8rem; color: var(--muted); }
+
+.game-tabs {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+.game-tab {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: var(--muted);
+  border-radius: 2rem;
+  padding: 0.45rem 1.1rem;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.04em;
+}
+.game-tab.active, .game-tab:hover {
+  background: rgba(240,192,112,0.15);
+  border-color: rgba(240,192,112,0.4);
+  color: var(--sand);
+}
+
+.game-area {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 1.6rem;
+  padding: 1.8rem;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* GAME 1 – Kliknij słońce */
+#game1-area { gap: 1rem; width: 100%; }
+.game1-score-row {
+  display: flex;
+  gap: 2rem;
+  justify-content: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.game1-score-row span { color: var(--sand); font-weight: 600; font-size: 1rem; }
+.game1-field {
+  position: relative;
+  width: 100%;
+  height: 240px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 1rem;
+  overflow: hidden;
+  cursor: crosshair;
+}
+.sun-target {
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  background: radial-gradient(circle, #ffdd60, #ff9020);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  transition: transform 0.1s;
+  box-shadow: 0 0 20px rgba(255,184,48,0.5);
+  animation: sun-bob 2s ease-in-out infinite;
+  user-select: none;
+}
+@keyframes sun-bob {
+  0%,100% { box-shadow: 0 0 20px rgba(255,184,48,0.5); }
+  50%      { box-shadow: 0 0 36px rgba(255,184,48,0.9); }
+}
+.sun-target:active { transform: scale(0.85); }
+.game1-timer-bar {
+  width: 100%;
+  height: 5px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.game1-timer-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--sand));
+  border-radius: 3px;
+  transition: width 0.1s linear;
+}
+.game-btn {
+  background: linear-gradient(135deg, var(--ocean), var(--wave));
+  border: none;
+  border-radius: 2rem;
+  padding: 0.65rem 2rem;
+  color: #fff;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.game-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(42,127,186,0.4); }
+.game-result {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  color: var(--sand);
+  text-align: center;
+}
+
+/* GAME 2 – Zgadnij kraj */
+#game2-area { gap: 1.2rem; width: 100%; text-align: center; }
+.country-question {
+  font-size: 4rem;
+  line-height: 1;
+}
+.country-hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+  min-height: 1.2em;
+}
+.answers-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+  width: 100%;
+}
+.answer-btn {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 0.9rem;
+  padding: 0.75rem 0.8rem;
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.18s;
+  text-align: left;
+}
+.answer-btn:hover:not(:disabled) {
+  background: rgba(240,192,112,0.12);
+  border-color: rgba(240,192,112,0.35);
+}
+.answer-btn.correct { background: rgba(78,203,138,0.2); border-color: var(--green); color: var(--green); }
+.answer-btn.wrong   { background: rgba(255,127,80,0.2); border-color: var(--accent); color: var(--accent); }
+.answer-btn:disabled { cursor: default; }
+.quiz-score-row {
+  display: flex;
+  gap: 2rem;
+  justify-content: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+  width: 100%;
+}
+.quiz-score-row span { color: var(--sand); font-weight: 600; font-size: 1rem; }
+
+/* GAME 3 – Wąż */
+#game3-area { gap: 0.8rem; }
+#snake-canvas {
+  border-radius: 0.8rem;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(0,0,0,0.3);
+  display: block;
+}
+.snake-controls {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(2, 44px);
+  gap: 4px;
+}
+.ctrl-btn {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 0.6rem;
+  color: var(--text);
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+.ctrl-btn:active { background: rgba(240,192,112,0.25); }
+.ctrl-up    { grid-column: 2; grid-row: 1; }
+.ctrl-left  { grid-column: 1; grid-row: 2; }
+.ctrl-down  { grid-column: 2; grid-row: 2; }
+.ctrl-right { grid-column: 3; grid-row: 2; }
+
+@media (max-width: 600px) {
+  .cards-grid, .extra-row { grid-template-columns: 1fr 1fr; }
+  #snake-canvas { width: 280px !important; height: 280px !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg">
+  <div class="stars" id="stars"></div>
+  <div class="sun-el"></div>
+  <!-- waves -->
+  <div class="ocean-wrap">
+    <svg class="wave-svg wave1" viewBox="0 0 1440 100" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <path d="M0 50 C180 20 360 80 540 50 C720 20 900 80 1080 50 C1260 20 1440 60 1440 60 L1440 100 L0 100Z" fill="#1a4a7a"/>
+    </svg>
+    <svg class="wave-svg wave2" viewBox="0 0 1440 100" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <path d="M0 60 C200 30 400 90 600 55 C800 25 1000 85 1200 55 C1300 40 1440 70 1440 70 L1440 100 L0 100Z" fill="#0d2240"/>
+    </svg>
+    <svg class="wave-svg wave3" viewBox="0 0 1440 100" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <path d="M0 40 C150 70 300 20 450 55 C600 85 750 30 900 60 C1050 85 1200 35 1440 55 L1440 100 L0 100Z" fill="#0a1628" opacity="0.7"/>
+    </svg>
+  </div>
+</div>
+
+<div class="page">
+
+  <header>
+    <div class="header-badge">☀️ &nbsp;Odliczanie do wakacji</div>
+    <h1 class="header-title">Jeszcze tylko<br><em id="hero-days">…</em> dni</h1>
+    <p class="header-sub">Wybierz datę wyjazdu i obserwuj, jak czas ucieka 🌊</p>
+
+    <div class="date-picker">
+      <label for="vacation-date">Data wyjazdu:</label>
+      <input type="date" id="vacation-date" class="date-input">
+    </div>
+  </header>
+
+  <!-- COUNTDOWN -->
+  <section class="countdown-section">
+
+    <div class="main-count">
+      <div class="main-number" id="main-days">—</div>
+      <div class="main-label">dni kalendarzowych do wakacji</div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="count-card c-all">
+        <div class="card-num" id="cal-days">—</div>
+        <div class="card-label">Dni łącznie</div>
+        <div class="card-note">z weekendami i świętami</div>
+      </div>
+      <div class="count-card c-work">
+        <div class="card-num" id="work-days">—</div>
+        <div class="card-label">Dni roboczych</div>
+        <div class="card-note">pon–pt bez świąt PL</div>
+      </div>
+      <div class="count-card c-week">
+        <div class="card-num" id="weekend-days">—</div>
+        <div class="card-label">Weekendów</div>
+        <div class="card-note">sob–ndz do wyjazdu</div>
+      </div>
+    </div>
+
+    <div class="extra-row" style="margin-top:1rem">
+      <div class="mini-card">
+        <div class="mini-num" id="hours-left">—</div>
+        <div class="mini-label">godzin</div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-num" id="minutes-left">—</div>
+        <div class="mini-label">minut</div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-num" id="weeks-left">—</div>
+        <div class="mini-label">tygodni</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Dzisiaj</span>
+        <span id="progress-pct">0%</span>
+        <span id="vacation-label">Wakacje 🏖️</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="divider"><span class="divider-icon">🎮</span></div>
+
+  <!-- GAMES -->
+  <section class="game-section">
+    <div class="game-header">
+      <h2 class="game-title">Zabij czas do wyjazdu</h2>
+      <p class="game-sub">Zagraj w jedną z minigiereek, żeby czas szybciej leciał ⚡</p>
+    </div>
+
+    <div class="game-tabs">
+      <button class="game-tab active" onclick="switchGame('g1')">☀️ Łap słońce</button>
+      <button class="game-tab"        onclick="switchGame('g2')">🌍 Zgadnij kraj</button>
+      <button class="game-tab"        onclick="switchGame('g3')">🐍 Wąż</button>
+    </div>
+
+    <!-- GAME 1 -->
+    <div class="game-area" id="g1" style="display:flex">
+      <div id="game1-area" style="display:flex;flex-direction:column;align-items:center;gap:0.8rem;width:100%">
+        <div class="game1-score-row">
+          <div>Wynik: <span id="g1-score">0</span></div>
+          <div>Rekord: <span id="g1-best">0</span></div>
+        </div>
+        <div class="game1-timer-bar"><div class="game1-timer-fill" id="g1-tfill" style="width:100%"></div></div>
+        <div class="game1-field" id="g1-field">
+          <div class="sun-target" id="g1-sun">☀️</div>
+        </div>
+        <div class="game-result" id="g1-result"></div>
+        <button class="game-btn" id="g1-btn" onclick="startGame1()">Graj!</button>
+      </div>
+    </div>
+
+    <!-- GAME 2 -->
+    <div class="game-area" id="g2" style="display:none">
+      <div id="game2-area" style="display:flex;flex-direction:column;align-items:center;gap:1rem;width:100%">
+        <div class="quiz-score-row">
+          <div>Pkt: <span id="g2-score">0</span></div>
+          <div>Q: <span id="g2-q">1</span>/10</div>
+        </div>
+        <div class="country-question" id="g2-flag">🏝️</div>
+        <div class="country-hint" id="g2-hint">Wybierz odpowiedź!</div>
+        <div class="answers-grid" id="g2-answers"></div>
+        <button class="game-btn" id="g2-btn" onclick="startGame2()" style="display:none">Zagraj ponownie</button>
+      </div>
+    </div>
+
+    <!-- GAME 3 – Snake -->
+    <div class="game-area" id="g3" style="display:none; flex-direction:column; gap:0.8rem">
+      <div style="display:flex;gap:2rem;font-size:0.78rem;color:var(--muted)">
+        <span>Wynik: <b id="g3-score" style="color:var(--sand)">0</b></span>
+        <span>Rekord: <b id="g3-best" style="color:var(--sand)">0</b></span>
+      </div>
+      <canvas id="snake-canvas" width="320" height="320"></canvas>
+      <div class="snake-controls">
+        <button class="ctrl-btn ctrl-up"    onclick="snakeDir(0,-1)">▲</button>
+        <button class="ctrl-btn ctrl-left"  onclick="snakeDir(-1,0)">◀</button>
+        <button class="ctrl-btn ctrl-down"  onclick="snakeDir(0,1)">▼</button>
+        <button class="ctrl-btn ctrl-right" onclick="snakeDir(1,0)">▶</button>
+      </div>
+      <button class="game-btn" onclick="startSnake()">▶ Start / Restart</button>
+    </div>
+
+  </section>
+</div>
+
+<script>
+// ====== STARS ======
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 80; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const sz = Math.random() * 2 + 1;
+  s.style.cssText = `width:${sz}px;height:${sz}px;top:${Math.random()*70}%;left:${Math.random()*100}%;--d:${2+Math.random()*4}s;--delay:${Math.random()*4}s`;
+  starsEl.appendChild(s);
+}
+
+// ====== POLISH HOLIDAYS 2025 ======
+const PL_HOLIDAYS = new Set([
+  '2025-01-01','2025-01-06','2025-04-20','2025-04-21',
+  '2025-05-01','2025-05-03','2025-06-08','2025-06-19',
+  '2025-08-15','2025-11-01','2025-11-11','2025-12-25','2025-12-26',
+  '2026-01-01','2026-01-06','2026-04-05','2026-04-06',
+  '2026-05-01','2026-05-03','2026-05-24','2026-06-04',
+  '2026-08-15','2026-11-01','2026-11-11','2026-12-25','2026-12-26',
+]);
+function isHoliday(d) {
+  return PL_HOLIDAYS.has(d.toISOString().slice(0,10));
+}
+function isWeekend(d) { const day = d.getDay(); return day===0||day===6; }
+function isWorkday(d) { return !isWeekend(d) && !isHoliday(d); }
+
+// ====== DATE DEFAULT = next summer ======
+const input = document.getElementById('vacation-date');
+const today = new Date(); today.setHours(0,0,0,0);
+const defaultYear = today.getMonth() >= 7 ? today.getFullYear()+1 : today.getFullYear();
+const defaultVac = new Date(defaultYear, 6, 1);
+input.value = defaultVac.toISOString().slice(0,10);
+
+function calcCountdown() {
+  const vacDate = new Date(input.value + 'T00:00:00');
+  if (isNaN(vacDate)) return;
+
+  const now = new Date();
+  const diffMs = vacDate - now;
+  if (diffMs <= 0) {
+    document.getElementById('main-days').textContent = '🎉';
+    document.getElementById('hero-days').textContent = 'zero';
+    return;
+  }
+
+  const totalDays = Math.ceil(diffMs / 86400000);
+  document.getElementById('main-days').textContent = totalDays;
+  document.getElementById('hero-days').textContent = totalDays;
+  document.getElementById('cal-days').textContent = totalDays;
+
+  let work = 0, weekend = 0;
+  const cur = new Date(today);
+  while (cur < vacDate) {
+    if (isWorkday(cur)) work++;
+    if (isWeekend(cur)) weekend++;
+    cur.setDate(cur.getDate()+1);
+  }
+  document.getElementById('work-days').textContent = work;
+  document.getElementById('weekend-days').textContent = Math.floor(weekend/2);
+  document.getElementById('hours-left').textContent = Math.floor(diffMs/3600000);
+  document.getElementById('minutes-left').textContent = Math.floor(diffMs/60000);
+  document.getElementById('weeks-left').textContent = Math.floor(totalDays/7);
+
+  // progress bar (from Jan 1 to vacation)
+  const yearStart = new Date(today.getFullYear(), 0, 1);
+  const totalSpan = vacDate - yearStart;
+  const elapsed = now - yearStart;
+  const pct = Math.min(100, Math.max(0, Math.round(elapsed/totalSpan*100)));
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('vacation-label').textContent = '🏖️ ' + vacDate.toLocaleDateString('pl-PL',{day:'numeric',month:'short'});
+}
+calcCountdown();
+input.addEventListener('change', calcCountdown);
+setInterval(calcCountdown, 60000);
+
+// ====== SWITCH GAME ======
+function switchGame(id) {
+  ['g1','g2','g3'].forEach(g => document.getElementById(g).style.display = g===id?'flex':'none');
+  document.querySelectorAll('.game-tab').forEach((t,i) => {
+    t.classList.toggle('active', ['g1','g2','g3'][i]===id);
+  });
+  if (id==='g2' && !g2Started) startGame2();
+  if (id==='g3') initSnakeCanvas();
+}
+
+// ====== GAME 1 – Łap słońce ======
+let g1Score=0, g1Best=0, g1Active=false, g1Interval, g1Timer, g1Secs=20;
+const g1Sun = document.getElementById('g1-sun');
+const g1Field = document.getElementById('g1-field');
+
+function moveSun() {
+  const fw = g1Field.offsetWidth - 56, fh = g1Field.offsetHeight - 56;
+  g1Sun.style.left = Math.random()*fw + 'px';
+  g1Sun.style.top  = Math.random()*fh + 'px';
+}
+
+function startGame1() {
+  g1Score=0; g1Secs=20; g1Active=true;
+  document.getElementById('g1-score').textContent=0;
+  document.getElementById('g1-result').textContent='';
+  document.getElementById('g1-btn').textContent='…';
+  document.getElementById('g1-btn').disabled=true;
+  moveSun();
+  clearInterval(g1Interval);
+  g1Interval = setInterval(() => {
+    g1Secs--;
+    document.getElementById('g1-tfill').style.width = (g1Secs/20*100)+'%';
+    if (g1Secs<=0) endGame1();
+  }, 1000);
+}
+
+function endGame1() {
+  clearInterval(g1Interval);
+  g1Active=false;
+  if (g1Score > g1Best) { g1Best=g1Score; document.getElementById('g1-best').textContent=g1Best; }
+  document.getElementById('g1-result').textContent = `Wynik: ${g1Score} kliknięć! ${g1Score>10?'🔥 Świetnie!':g1Score>5?'👍 Nieźle!':'🐢 Trochę wolno…'}`;
+  document.getElementById('g1-btn').textContent='Spróbuj znowu';
+  document.getElementById('g1-btn').disabled=false;
+  document.getElementById('g1-tfill').style.width='100%';
+}
+
+g1Sun.addEventListener('click', () => {
+  if (!g1Active) return;
+  g1Score++;
+  document.getElementById('g1-score').textContent=g1Score;
+  moveSun();
+});
+
+// ====== GAME 2 – Quiz flagi ======
+const quizData = [
+  {flag:'🇧🇷',answer:'Brazylia',opts:['Brazylia','Argentyna','Kolumbia','Peru']},
+  {flag:'🇯🇵',answer:'Japonia',opts:['Korea','Japonia','Chiny','Tajwan']},
+  {flag:'🇪🇬',answer:'Egipt',opts:['Maroko','Tunezja','Egipt','Libia']},
+  {flag:'🇵🇹',answer:'Portugalia',opts:['Hiszpania','Portugalia','Włochy','Grecja']},
+  {flag:'🇹🇭',answer:'Tajlandia',opts:['Wietnam','Tajlandia','Kambodża','Laos']},
+  {flag:'🇮🇸',answer:'Islandia',opts:['Norwegia','Szwecja','Islandia','Finlandia']},
+  {flag:'🇲🇦',answer:'Maroko',opts:['Algieria','Maroko','Tunezja','Egipt']},
+  {flag:'🇬🇷',answer:'Grecja',opts:['Grecja','Turcja','Albania','Bułgaria']},
+  {flag:'🇲🇽',answer:'Meksyk',opts:['Kolumbia','Kuba','Meksyk','Wenezuela']},
+  {flag:'🇳🇿',answer:'Nowa Zelandia',opts:['Australia','Nowa Zelandia','Fidżi','Papua']},
+  {flag:'🇮🇩',answer:'Indonezja',opts:['Malezja','Indonezja','Filipiny','Singapur']},
+  {flag:'🇨🇭',answer:'Szwajcaria',opts:['Austria','Szwajcaria','Liechtenstein','Luksemburg']},
+  {flag:'🇸🇦',answer:'Arabia Saudyjska',opts:['ZEA','Katar','Arabia Saudyjska','Oman']},
+  {flag:'🇨🇺',answer:'Kuba',opts:['Haiti','Kuba','Dominikana','Jamajka']},
+  {flag:'🇵🇭',answer:'Filipiny',opts:['Filipiny','Wietnam','Malezja','Brunei']},
+];
+
+let g2Started=false, g2Score=0, g2Q=0, g2Queue=[], g2Answered=false;
+function startGame2() {
+  g2Started=true; g2Score=0; g2Q=0; g2Answered=false;
+  g2Queue = [...quizData].sort(()=>Math.random()-0.5).slice(0,10);
+  document.getElementById('g2-btn').style.display='none';
+  document.getElementById('g2-score').textContent=0;
+  showQ2();
+}
+function showQ2() {
+  if (g2Q>=g2Queue.length) { endGame2(); return; }
+  g2Answered=false;
+  const q = g2Queue[g2Q];
+  document.getElementById('g2-flag').textContent=q.flag;
+  document.getElementById('g2-hint').textContent='Który to kraj?';
+  document.getElementById('g2-q').textContent=g2Q+1;
+  const grid = document.getElementById('g2-answers');
+  const opts = [...q.opts].sort(()=>Math.random()-0.5);
+  grid.innerHTML = opts.map(o =>
+    `<button class="answer-btn" onclick="answerQ2(this,'${o}','${q.answer}')">${o}</button>`
+  ).join('');
+}
+function answerQ2(btn, chosen, correct) {
+  if (g2Answered) return;
+  g2Answered=true;
+  document.querySelectorAll('.answer-btn').forEach(b => {
+    b.disabled=true;
+    if (b.textContent===correct) b.classList.add('correct');
+  });
+  if (chosen===correct) { g2Score++; document.getElementById('g2-score').textContent=g2Score; btn.classList.add('correct'); document.getElementById('g2-hint').textContent='✅ Dobrze!'; }
+  else { btn.classList.add('wrong'); document.getElementById('g2-hint').textContent=`❌ To był/a ${correct}`; }
+  g2Q++;
+  setTimeout(showQ2, 1200);
+}
+function endGame2() {
+  document.getElementById('g2-flag').textContent='🏆';
+  document.getElementById('g2-hint').textContent=`Wynik: ${g2Score}/10 – ${g2Score>=8?'Świetny geograf! 🌟':g2Score>=5?'Nie jest źle! 😄':'Trochę geografii nie zaszkodzi 😅'}`;
+  document.getElementById('g2-answers').innerHTML='';
+  document.getElementById('g2-btn').style.display='block';
+}
+
+// ====== GAME 3 – Snake ======
+let snakeCanvas, snakeCtx, snakeState=null, snakeLoop=null;
+let g3Score=0, g3Best=0;
+const CELL=20, COLS=16, ROWS=16;
+
+function initSnakeCanvas() {
+  snakeCanvas=document.getElementById('snake-canvas');
+  snakeCtx=snakeCanvas.getContext('2d');
+  drawSnakeIdle();
+}
+
+function drawSnakeIdle() {
+  if (!snakeCtx) return;
+  snakeCtx.fillStyle='rgba(0,0,0,0.3)';
+  snakeCtx.fillRect(0,0,320,320);
+  snakeCtx.fillStyle='rgba(240,192,112,0.7)';
+  snakeCtx.font='bold 18px Outfit, sans-serif';
+  snakeCtx.textAlign='center';
+  snakeCtx.fillText('Kliknij Start ▶', 160, 165);
+}
+
+function startSnake() {
+  if (!snakeCanvas) initSnakeCanvas();
+  clearInterval(snakeLoop);
+  g3Score=0; document.getElementById('g3-score').textContent=0;
+  snakeState = {
+    snake: [{x:8,y:8},{x:7,y:8},{x:6,y:8}],
+    dir: {x:1,y:0},
+    next: {x:1,y:0},
+    food: randomFood([{x:8,y:8}]),
+    over: false,
+  };
+  snakeLoop = setInterval(stepSnake, 130);
+}
+
+function randomFood(snake) {
+  let f;
+  do { f={x:Math.floor(Math.random()*COLS), y:Math.floor(Math.random()*ROWS)}; }
+  while (snake.some(s=>s.x===f.x&&s.y===f.y));
+  return f;
+}
+
+function stepSnake() {
+  const st = snakeState;
+  if (st.over) return;
+  st.dir = st.next;
+  const head = {x:st.snake[0].x+st.dir.x, y:st.snake[0].y+st.dir.y};
+  if (head.x<0||head.x>=COLS||head.y<0||head.y>=ROWS||st.snake.some(s=>s.x===head.x&&s.y===head.y)) {
+    clearInterval(snakeLoop); st.over=true;
+    if (g3Score>g3Best) { g3Best=g3Score; document.getElementById('g3-best').textContent=g3Best; }
+    snakeCtx.fillStyle='rgba(255,127,80,0.85)';
+    snakeCtx.font='bold 20px Outfit, sans-serif';
+    snakeCtx.textAlign='center';
+    snakeCtx.fillText('💀 Game Over! Restart ▶', 160, 165);
+    return;
+  }
+  st.snake.unshift(head);
+  if (head.x===st.food.x&&head.y===st.food.y) {
+    g3Score++; document.getElementById('g3-score').textContent=g3Score;
+    st.food=randomFood(st.snake);
+  } else { st.snake.pop(); }
+  drawSnake();
+}
+
+function drawSnake() {
+  const ctx=snakeCtx, st=snakeState;
+  ctx.clearRect(0,0,320,320);
+  ctx.fillStyle='rgba(10,22,40,0.9)';
+  ctx.fillRect(0,0,320,320);
+  // grid dots
+  ctx.fillStyle='rgba(255,255,255,0.04)';
+  for(let x=0;x<COLS;x++) for(let y=0;y<ROWS;y++) { ctx.fillRect(x*CELL+9,y*CELL+9,2,2); }
+  // food
+  ctx.font='16px serif';
+  ctx.textAlign='center';
+  ctx.fillText('🌴',st.food.x*CELL+CELL/2, st.food.y*CELL+CELL-2);
+  // snake
+  st.snake.forEach((s,i) => {
+    ctx.fillStyle = i===0?'#4ecb8a': `hsl(${160-i*3},60%,${55-i*0.8}%)`;
+    ctx.beginPath();
+    ctx.roundRect(s.x*CELL+1,s.y*CELL+1,CELL-2,CELL-2,4);
+    ctx.fill();
+  });
+}
+
+function snakeDir(dx,dy) {
+  if (!snakeState||snakeState.over) return;
+  const d=snakeState.dir;
+  if (dx!==0&&d.x!==0) return;
+  if (dy!==0&&d.y!==0) return;
+  snakeState.next={x:dx,y:dy};
+}
+
+document.addEventListener('keydown', e => {
+  const map={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+  if (map[e.key]) { e.preventDefault(); snakeDir(...map[e.key]); }
+});
+</script>
+</body>
+</html>
